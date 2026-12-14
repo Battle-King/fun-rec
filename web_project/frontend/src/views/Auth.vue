@@ -5,7 +5,7 @@
       <Transition name="fade" mode="out-in">
         <!-- 登录表单（默认） -->
         <div v-if="!isSignup" key="signin">
-          <h1 class="text-gray-800 text-3xl font-bold mb-6 text-center">登录</h1>
+          <h1 class="text-gray-800 text-3xl font-bold mb-6 text-center">Sign In</h1>
           
           <div v-if="error" class="bg-red-50 border border-red-300 text-red-700 px-4 py-3 rounded mb-4">
             {{ error }}
@@ -16,7 +16,7 @@
               <input
                 v-model="loginForm.email"
                 type="email"
-                placeholder="邮箱"
+                placeholder="Email"
                 required
                 class="w-full bg-datawhale-lightgray text-gray-800 px-4 py-3 rounded border border-datawhale-gray focus:outline-none focus:ring-2 focus:ring-datawhale-blue"
               />
@@ -25,7 +25,7 @@
               <input
                 v-model="loginForm.password"
                 type="password"
-                placeholder="密码"
+                placeholder="Password"
                 required
                 class="w-full bg-datawhale-lightgray text-gray-800 px-4 py-3 rounded border border-datawhale-gray focus:outline-none focus:ring-2 focus:ring-datawhale-blue"
               />
@@ -35,21 +35,21 @@
               :disabled="loading"
               class="w-full bg-datawhale-blue text-white font-semibold py-3 rounded hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {{ loading ? '登录中…' : '登录' }}
+              {{ loading ? 'Signing In...' : 'Sign In' }}
             </button>
           </form>
           
           <p class="text-gray-500 text-center mt-6">
-            还没有账号？
+            New to FunRec?
             <button @click="toggleForm" class="text-datawhale-blue hover:underline ml-1">
-              立即注册
-            </button>
+              Sign up now
+            </button>.
           </p>
         </div>
 
         <!-- 注册表单 -->
         <div v-else key="signup">
-          <h1 class="text-gray-800 text-3xl font-bold mb-6 text-center">注册</h1>
+          <h1 class="text-gray-800 text-3xl font-bold mb-6 text-center">Sign Up</h1>
           
           <div v-if="error" class="bg-red-50 border border-red-300 text-red-700 px-4 py-3 rounded mb-4">
             {{ error }}
@@ -61,7 +61,7 @@
               <input
                 v-model="signupForm.email"
                 type="email"
-                placeholder="邮箱"
+                placeholder="Email"
                 required
                 class="w-full bg-datawhale-lightgray text-gray-800 px-4 py-3 rounded border border-datawhale-gray focus:outline-none focus:ring-2 focus:ring-datawhale-blue"
               />
@@ -72,7 +72,7 @@
               <input
                 v-model="signupForm.password"
                 type="password"
-                placeholder="密码（至少 6 位）"
+                placeholder="Password (min 6 characters)"
                 required
                 minlength="6"
                 class="w-full bg-datawhale-lightgray text-gray-800 px-4 py-3 rounded border border-datawhale-gray focus:outline-none focus:ring-2 focus:ring-datawhale-blue"
@@ -81,7 +81,7 @@
 
             <!-- 可选字段 -->
             <div class="mb-4">
-              <label class="text-gray-500 text-sm block mb-2">性别（选填）</label>
+              <label class="text-gray-500 text-sm block mb-2">Gender (Optional)</label>
               <div class="flex items-center space-x-6">
                 <label class="flex items-center space-x-2 cursor-pointer">
                   <input
@@ -90,7 +90,7 @@
                     value="M"
                     class="w-4 h-4 text-datawhale-blue bg-datawhale-lightgray border-gray-300 focus:ring-datawhale-blue focus:ring-2"
                   />
-                  <span class="text-gray-700">男</span>
+                  <span class="text-gray-700">Male</span>
                 </label>
                 <label class="flex items-center space-x-2 cursor-pointer">
                   <input
@@ -99,7 +99,7 @@
                     value="F"
                     class="w-4 h-4 text-datawhale-blue bg-datawhale-lightgray border-gray-300 focus:ring-datawhale-blue focus:ring-2"
                   />
-                  <span class="text-gray-700">女</span>
+                  <span class="text-gray-700">Female</span>
                 </label>
                 <label class="flex items-center space-x-2 cursor-pointer">
                   <input
@@ -108,7 +108,7 @@
                     value=""
                     class="w-4 h-4 text-datawhale-blue bg-datawhale-lightgray border-gray-300 focus:ring-datawhale-blue focus:ring-2"
                   />
-                  <span class="text-gray-700">不愿透露</span>
+                  <span class="text-gray-700">Prefer not to say</span>
                 </label>
               </div>
             </div>
@@ -117,7 +117,7 @@
               <input
                 v-model="signupForm.age"
                 type="text"
-                placeholder="年龄（选填）"
+                placeholder="Age (Optional)"
                 class="w-full bg-datawhale-lightgray text-gray-800 px-4 py-3 rounded border border-datawhale-gray focus:outline-none focus:ring-2 focus:ring-datawhale-blue"
               />
             </div>
@@ -125,7 +125,7 @@
             <!-- 偏好类型（用于冷启动推荐） -->
             <div class="mb-6">
               <label class="text-gray-500 text-sm block mb-2">
-                偏好类型（帮助我们为你推荐电影）
+                Preferred Genres (helps us recommend movies for you)
               </label>
               <div class="flex flex-wrap gap-2 bg-datawhale-lightgray p-3 rounded border border-datawhale-gray max-h-40 overflow-y-auto">
                 <button
@@ -144,7 +144,7 @@
                 </button>
               </div>
               <p v-if="signupForm.preferred_genres.length > 0" class="text-gray-500 text-xs mt-2">
-                已选：{{ signupForm.preferred_genres.join('、') }}
+                Selected: {{ signupForm.preferred_genres.join(', ') }}
               </p>
             </div>
 
@@ -154,15 +154,15 @@
               :disabled="loading"
               class="w-full bg-datawhale-blue text-white font-semibold py-3 rounded hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {{ loading ? '注册中…' : '注册' }}
+              {{ loading ? 'Signing Up...' : 'Sign Up' }}
             </button>
           </form>
           
           <p class="text-gray-500 text-center mt-6">
-            已有账号？
+            Already have an account?
             <button @click="toggleForm" class="text-datawhale-blue hover:underline ml-1">
-              去登录
-            </button>
+              Sign In
+            </button>.
           </p>
         </div>
       </Transition>

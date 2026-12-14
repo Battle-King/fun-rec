@@ -3,11 +3,9 @@
 from typing import List, Dict, Optional
 from elasticsearch import Elasticsearch, AsyncElasticsearch
 from elasticsearch.helpers import async_bulk
-import copy
 import logging
 
 from app.config import settings
-from app.dataset import get_profile
 
 logger = logging.getLogger(__name__)
 
@@ -47,10 +45,7 @@ class ElasticsearchService:
                 },
                 "year": {"type": "integer"},
                 "genres": {
-                    "type": "text",
-                    "analyzer": "movie_analyzer",
-                    # 召回与冷启动的查询按 genres.keyword 过滤
-                    "fields": {"keyword": {"type": "keyword"}}
+                    "type": "keyword"
                 },
                 "description": {
                     "type": "text",
@@ -66,18 +61,6 @@ class ElasticsearchService:
             }
         }
     }
-    
-    @staticmethod
-    def _use_cjk() -> bool:
-        """数据集设定为中文分词时，索引用内置 cjk 分析器（相邻两字切分），匹配要求全部词项命中"""
-        return get_profile()["search_analyzer"] == "cjk"
-    
-    def _index_body(self) -> Dict:
-        """按数据集设定生成索引配置"""
-        body = copy.deepcopy(self.INDEX_MAPPING)
-        if self._use_cjk():
-            body["settings"]["analysis"]["analyzer"]["movie_analyzer"] = {"type": "cjk"}
-        return body
     
     def __init__(self):
         """初始化 Elasticsearch 客户端"""
@@ -106,7 +89,7 @@ class ElasticsearchService:
         except:
             return False
     
-    def create_index(self, delete_existing: bool = False) -> bool:
+    async def create_index(self, delete_existing: bool = False) -> bool:
         """使用正确的映射创建电影索引"""
         if not self.is_available():
             logger.warning("Elasticsearch 不可用，跳过索引创建")
@@ -120,7 +103,7 @@ class ElasticsearchService:
             
             # 如果索引不存在则创建
             if not self.client.indices.exists(index=self.INDEX_NAME):
-                self.client.indices.create(index=self.INDEX_NAME, body=self._index_body())
+                self.client.indices.create(index=self.INDEX_NAME, body=self.INDEX_MAPPING)
                 logger.info(f"✓ 已创建索引: {self.INDEX_NAME}")
                 return True
             else:
@@ -223,8 +206,6 @@ class ElasticsearchService:
             return []
         
         try:
-            operator = "and" if self._use_cjk() else "or"
-            
             # 带权重提升的多字段搜索
             search_query = {
                 "bool": {
@@ -252,7 +233,6 @@ class ElasticsearchService:
                             "match": {
                                 "title": {
                                     "query": query,
-                                    "operator": operator,
                                     "fuzziness": "AUTO",
                                     "boost": 3.0
                                 }
@@ -272,7 +252,6 @@ class ElasticsearchService:
                             "match": {
                                 "description": {
                                     "query": query,
-                                    "operator": operator,
                                     "fuzziness": "AUTO",
                                     "boost": 1.0
                                 }

@@ -128,9 +128,9 @@ class UserPreferenceRecallStrategy(RecallStrategy):
             # 如果 keyword 不可用的降级方案：使用简单 match（对多词类型精度较低）
             # 但假设使用标准映射，text 字段会创建 .keyword 子字段
             
-            # 按评分人数排序，召回偏好类型中的热门电影
+            # 按时间（年份）或评分排序
             sort = [
-                {"rating_count": {"order": "desc"}},
+                {"year": {"order": "desc"}},  # 偏好类型中的新电影
                 {"avg_rating": {"order": "desc"}}
             ]
             

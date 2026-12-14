@@ -35,7 +35,7 @@
 
         <!-- 空状态 -->
         <div v-else class="text-gray-500 py-8">
-          暂无电影
+          No movies found
         </div>
       </div>
 

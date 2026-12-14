@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, users, movies, people, stats, ratings, search, recommendations, genres, dataset
+from app.api.v1.endpoints import auth, users, movies, people, stats, ratings, search, recommendations, genres
 
 api_router = APIRouter()
 
@@ -15,5 +15,4 @@ api_router.include_router(stats.router)
 api_router.include_router(ratings.router)
 api_router.include_router(search.router)
 api_router.include_router(genres.router)
-api_router.include_router(dataset.router)
 api_router.include_router(recommendations.router, prefix="/recommendations", tags=["recommendations"])

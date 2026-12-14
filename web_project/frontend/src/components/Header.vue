@@ -10,7 +10,7 @@
         <!-- 导航栏 -->
         <nav class="hidden md:flex space-x-6">
           <router-link to="/" class="text-gray-700 hover:text-datawhale-blue transition-colors">
-            首页
+            Home
           </router-link>
         </nav>
       </div>
@@ -19,9 +19,9 @@
       <div class="flex items-center space-x-6">
         <!-- 统计信息 -->
         <div v-if="stats" class="hidden md:flex items-center space-x-4 text-sm text-gray-500">
-          <span>{{ stats.movies?.toLocaleString() }} 部电影</span>
-          <span>·</span>
-          <span>{{ stats.users?.toLocaleString() }} 位用户</span>
+          <span>{{ stats.movies?.toLocaleString() }} Movies</span>
+          <span>•</span>
+          <span>{{ stats.users?.toLocaleString() }} Users</span>
         </div>
 
         <!-- 搜索图标（仅登录用户可见） -->
@@ -29,7 +29,7 @@
           v-if="authStore.isAuthenticated"
           @click="openSearch"
           class="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-datawhale-blue transition-colors"
-          title="搜索电影（Ctrl+K）"
+          title="Search Movies (Ctrl+K)"
         >
           <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -41,7 +41,7 @@
           v-if="authStore.isAdmin"
           to="/movies/new"
           class="w-8 h-8 bg-datawhale-blue rounded flex items-center justify-center hover:bg-blue-700 transition-colors text-white"
-          title="添加电影"
+          title="Add Movie"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -71,7 +71,7 @@
             to="/auth"
             class="px-4 py-2 bg-datawhale-blue text-white font-semibold rounded hover:bg-blue-700 transition-colors"
           >
-            登录
+            Sign In
           </router-link>
         </div>
       </div>

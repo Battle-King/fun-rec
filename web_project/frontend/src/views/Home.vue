@@ -17,7 +17,7 @@
       <!-- 主横幅内容 -->
       <div class="relative z-10 px-8 max-w-2xl">
         <h1 class="text-gray-800 text-5xl md:text-6xl font-bold mb-4">
-          {{ featuredMovie?.title || 'FunRec 电影' }}
+          {{ featuredMovie?.title || 'FunRec Movies' }}
         </h1>
         <p v-if="featuredMovie?.description" class="text-gray-600 text-lg md:text-xl mb-6 line-clamp-3">
           {{ featuredMovie.description }}
@@ -46,7 +46,7 @@
             :to="`/movie/${featuredMovie.movie_id}`"
             class="px-8 py-3 bg-datawhale-blue text-white font-semibold rounded hover:bg-blue-700 transition-colors flex items-center space-x-2"
           >
-            <span>查看详情</span>
+            <span>More Info</span>
           </router-link>
         </div>
       </div>
@@ -57,7 +57,7 @@
       <!-- 为你推荐（个性化推荐） -->
       <MovieRow
         v-if="authStore.isAuthenticated"
-        title="为你推荐"
+        title="For You"
         :movies="forYouMovies"
         :loading="loadingForYou"
         :card-width="200"
@@ -65,7 +65,7 @@
 
       <!-- 热门电影 -->
       <MovieRow
-        title="FunRec 热门"
+        title="Popular on FunRec"
         :movies="popularMovies"
         :loading="loadingPopular"
         :card-width="200"
@@ -73,19 +73,41 @@
 
       <!-- 高分电影 -->
       <!-- <MovieRow
-        title="高分电影"
+        title="Top Rated"
         :movies="topRatedMovies"
         :loading="loadingTopRated"
         :card-width="200"
       /> -->
 
-      <!-- 按类型展示的各行（类型取自数据集设定） -->
+      <!-- 动作电影 -->
       <MovieRow
-        v-for="row in genreRows"
-        :key="row.genre"
-        :title="row.title"
-        :movies="row.movies"
-        :loading="row.loading"
+        title="Action Movies"
+        :movies="actionMovies"
+        :loading="loadingAction"
+        :card-width="200"
+      />
+
+      <!-- 喜剧电影 -->
+      <MovieRow
+        title="Comedy Movies"
+        :movies="comedyMovies"
+        :loading="loadingComedy"
+        :card-width="200"
+      />
+
+      <!-- 剧情电影 -->
+      <MovieRow
+        title="Drama Movies"
+        :movies="dramaMovies"
+        :loading="loadingDrama"
+        :card-width="200"
+      />
+
+      <!-- 科幻电影 -->
+      <MovieRow
+        title="Sci-Fi Movies"
+        :movies="scifiMovies"
+        :loading="loadingScifi"
         :card-width="200"
       />
     </section>
@@ -95,7 +117,7 @@
 <script setup>
 import { ref, onMounted, watch, computed } from 'vue'
 import MovieRow from '../components/MovieRow.vue'
-import { movieApi, getPosterUrl, getDatasetProfile } from '../services/api'
+import { movieApi, getPosterUrl } from '../services/api'
 import { useAuthStore } from '../stores/auth'
 
 const authStore = useAuthStore()
@@ -103,11 +125,18 @@ const authStore = useAuthStore()
 const popularMovies = ref([])
 const forYouMovies = ref([])
 const topRatedMovies = ref([])
-const genreRows = ref([])
+const actionMovies = ref([])
+const comedyMovies = ref([])
+const dramaMovies = ref([])
+const scifiMovies = ref([])
 
 const loadingPopular = ref(true)
 const loadingForYou = ref(false)
 const loadingTopRated = ref(true)
+const loadingAction = ref(true)
+const loadingComedy = ref(true)
+const loadingDrama = ref(true)
+const loadingScifi = ref(true)
 
 // 主横幅特色电影：优先使用"为你推荐"行，回退到"FunRec 热门"
 const featuredMovie = computed(() => {
@@ -180,27 +209,60 @@ onMounted(async () => {
     loadingTopRated.value = false
   }
 
-  // 获取各类型电影（首页展示哪几个类型取自数据集设定）
+  // 获取动作电影
   try {
-    const profile = await getDatasetProfile()
-    genreRows.value = profile.home_rows.map(row => ({ ...row, movies: [], loading: true }))
+    const response = await movieApi.getMovies({
+      genre: 'Action',
+      sort_by: 'rating',
+      page_size: 20,
+    })
+    actionMovies.value = response.data.items
+    loadingAction.value = false
   } catch (error) {
-    console.error('Failed to fetch dataset profile:', error)
+    console.error('Failed to fetch action movies:', error)
+    loadingAction.value = false
   }
 
-  for (const row of genreRows.value) {
-    try {
-      const response = await movieApi.getMovies({
-        genre: row.genre,
-        sort_by: 'rating',
-        page_size: 20,
-      })
-      row.movies = response.data.items
-    } catch (error) {
-      console.error(`Failed to fetch ${row.genre} movies:`, error)
-    } finally {
-      row.loading = false
-    }
+  // 获取喜剧电影
+  try {
+    const response = await movieApi.getMovies({
+      genre: 'Comedy',
+      sort_by: 'rating',
+      page_size: 20,
+    })
+    comedyMovies.value = response.data.items
+    loadingComedy.value = false
+  } catch (error) {
+    console.error('Failed to fetch comedy movies:', error)
+    loadingComedy.value = false
+  }
+
+  // 获取剧情电影
+  try {
+    const response = await movieApi.getMovies({
+      genre: 'Drama',
+      sort_by: 'rating',
+      page_size: 20,
+    })
+    dramaMovies.value = response.data.items
+    loadingDrama.value = false
+  } catch (error) {
+    console.error('Failed to fetch drama movies:', error)
+    loadingDrama.value = false
+  }
+
+  // 获取科幻电影
+  try {
+    const response = await movieApi.getMovies({
+      genre: 'Sci-Fi',
+      sort_by: 'rating',
+      page_size: 20,
+    })
+    scifiMovies.value = response.data.items
+    loadingScifi.value = false
+  } catch (error) {
+    console.error('Failed to fetch sci-fi movies:', error)
+    loadingScifi.value = false
   }
 })
 </script>

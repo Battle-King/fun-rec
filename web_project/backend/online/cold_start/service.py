@@ -207,11 +207,9 @@ class ColdStartService:
         user_features: Dict[str, Any], 
         k: int
     ) -> List[Dict[str, Any]]:
-        """运行单个策略并处理错误；用户评过的电影不再推荐，多取几条补足配额"""
-        rated_ids = set(user_features.get("hist_movie_ids") or [])
+        """运行单个策略并处理错误"""
         try:
-            results = await strategy.recommend(user_features, k + len(rated_ids))
-            return [x for x in results if x.get("movie_id") not in rated_ids][:k]
+            return await strategy.recommend(user_features, k)
         except Exception as e:
             logger.error(f"策略 {strategy.name} 失败: {e}")
             return []
